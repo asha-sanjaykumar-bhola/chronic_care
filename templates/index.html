@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ChronicCare AI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container py-5 text-center">
+        <h1 class="display-5">ChronicCare AI <span class="badge bg-primary">Gemini</span></h1>
+        
+        <div class="card mt-4 p-4 shadow-sm border-0 mx-auto" style="max-width: 600px;">
+            <div class="mb-3 text-start">
+                <label for="patientId" class="form-label fw-bold">Patient ID</label>
+                <input type="text" id="patientId" class="form-control" placeholder="e.g., P101" value="P101">
+                <small class="text-muted">Use 'P101' to test with the seeded record.</small>
+            </div>
+
+            <div class="mb-3 text-start">
+                <label for="userInput" class="form-label fw-bold">Current Symptoms/Query</label>
+                <textarea id="userInput" class="form-control" rows="4" placeholder="Describe symptoms or condition..."></textarea>
+            </div>
+
+            <button id="submitBtn" onclick="startThinking()" class="btn btn-dark mt-2 w-100">Run Agentic Reasoning</button>
+        </div>
+
+        <div id="outputCard" class="mt-5 p-4 bg-white shadow rounded text-start mx-auto" style="max-width: 700px; display:none;">
+            <h5>Final Recommended Care Path:</h5>
+            <hr>
+            <div id="aiResponse" style="white-space: pre-wrap;"></div>
+        </div>
+    </div>
+
+    <script>
+        async function startThinking() {
+            const patientId = document.getElementById('patientId').value;
+            const query = document.getElementById('userInput').value;
+            const btn = document.getElementById('submitBtn');
+            const output = document.getElementById('outputCard');
+            const responseText = document.getElementById('aiResponse');
+
+            if (!query) return alert("Please enter a query.");
+
+            btn.disabled = true;
+            btn.innerText = "AI is thinking (ToT + Reflexion)...";
+            
+            try {
+                // We send patient_id as a query parameter to match the backend
+                const url = `/consult?patient_id=${encodeURIComponent(patientId)}&query=${encodeURIComponent(query)}`;
+                const response = await fetch(url, { method: 'POST' });
+                const data = await response.json();
+                
+                output.style.display = 'block';
+                responseText.innerText = data.output;
+            } catch (err) {
+                alert("Error: Check terminal for rate limits.");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Run Agentic Reasoning";
+            }
+        }
+    </script>
+</body>
+</html>
